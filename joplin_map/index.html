@@ -1,1 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joplin, Missouri: 2011 tornado and 2024 rebuild</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root {
+    --ink: #1f2b33; --paper: #f4f5f1; --muted: #5d6a72; --line: #c9cfc9; --accent: #c7452d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #e9ede9; --paper: #1c262d; --muted: #a3afb6; --line: #3b4a53; --accent: #ff7a5c; }
+  }
+  html, body { height: 100%; margin: 0; }
+  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); }
+  #map { position: absolute; inset: 0; }
+  .panel { position: absolute; z-index: 1000; top: 12px; left: 12px; width: min(340px, calc(100% - 24px));
+    background: var(--paper); color: var(--ink); border: 1px solid var(--line); padding: 14px 16px; border-radius: 4px; }
+  h1 { font: 700 20px/1.25 Georgia, "Times New Roman", serif; margin: 0 0 6px; }
+  p { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+  .stats { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 8px 0 0; font-size: 14px; }
+  .stats dt { color: var(--muted); } .stats dd { margin: 0; font-weight: 600; }
+  details { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  summary { cursor: pointer; color: var(--ink); }
+  #notice { display: none; margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--accent); font-size: 13px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  #divider { position: absolute; z-index: 1000; top: 0; bottom: 0; width: 44px; margin-left: -22px; cursor: ew-resize; touch-action: none; }
+  #divider::before { content: ""; position: absolute; left: 21px; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 4px rgba(0,0,0,.6); }
+  #divider span { position: absolute; top: 50%; left: 4px; width: 36px; height: 36px; margin-top: -18px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.5); display: grid; place-items: center; color: #1f2b33; font-size: 16px; }
+  #divider:focus-visible span { outline: 3px solid var(--accent); }
+  .tag { position: absolute; z-index: 1000; bottom: 28px; padding: 4px 10px; background: rgba(20,28,34,.82); color: #fff; font-weight: 600; font-size: 13px; border-radius: 3px; pointer-events: none; }
+  #tagL { left: 12px; } #tagR { right: 12px; }
+</style>
+</head>
+<body>
+<div id="map"></div>
 
+<div class="panel">
+  <h1>Joplin, Missouri: 2011 tornado and 2024 rebuild</h1>
+  <p>Drag the divider to compare the aftermath of the May 22, 2011 tornado with 2024 imagery. The red line shows the tornado’s path, which continues east past the study area.</p>
+  <dl class="stats">
+    <dt>Rating</dt><dd>EF5</dd>
+    <dt>Injuries</dt><dd>1,150</dd>
+    <dt>Deaths</dt><dd>158</dd>
+    <dt>Path length</dt><dd>21.6 miles</dd>
+    <dt>Max width</dt><dd>1,600 yards</dd>
+  </dl>
+  <div id="notice">2011 imagery could not load. Check that data/2011_aftermath.png is in the repo.</div>
+  <details>
+    <summary>Sources</summary>
+    <p>Tornado record: NOAA Storm Prediction Center, 1950–2021 tornado database. 2024 imagery: Missouri 6-inch statewide imagery. Study area and imagery clipped in ArcGIS Pro.</p>
+  </details>
+</div>
+
+<div id="tagL" class="tag">2011 aftermath</div>
+<div id="tagR" class="tag">2024</div>
+<div id="divider" tabindex="0" role="slider" aria-label="Compare 2011 and 2024" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span>&#8596;</span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// Data is embedded so the page also works when opened straight from a folder.
+const STUDY_AREA = {"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Polygon","coordinates":[[[-94.532133131487853,37.070233334262994],[-94.532295323335617,37.057400114092815],[-94.505154313146022,37.059357749485279],[-94.478011695608402,37.061309202715726],[-94.477687279203906,37.069420250513971],[-94.504910168547127,37.069829920885155],[-94.532133131487853,37.070233334262994]]]},"properties":{"OBJECTID":1,"Shape_Length":12013.043458473972,"Shape_Area":5613438.4655691907}}]};
+const TORNADO = {"type": "FeatureCollection", "features": [{"type": "Feature", "id": 16, "geometry": {"type": "Point", "coordinates": [-94.59319999994354, 37.05240000029276]}, "properties": {"OBJECTID": 16, "Date_Calc": 1306036800000, "yr": 2011, "slat": 37.0524, "mo": 5, "slon": -94.5932, "dy": 22, "elat": 36.9838, "elon": -94.2213, "tz": 3, "mag": 5, "inj": 1150, "fat": 158, "loss": 2800102000, "closs": 0, "len": 21.62, "wid": 1600, "stf": 29, "stn": 0, "fc": 0, "om": "1105221634-01", "date": "2011-05-22", "time": "16:34:00", "st": "MO", "edat": "2011-05-22", "etime": "17:20:00"}}]};
+
+// Image bounds [[south, west], [north, east]] for the lat/lon-aligned PNGs in /data
+const BOUNDS = [[37.0533, -94.53288], [37.0768, -94.47731]];
+
+const map = L.map("map", { zoomControl: true, minZoom: 12, maxZoom: 19 });
+L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+  attribution: "&copy; OpenStreetMap contributors &copy; CARTO", maxZoom: 19
+}).addTo(map);
+
+map.createPane("paneL"); map.createPane("paneR");
+map.getPane("paneL").style.zIndex = 300; map.getPane("paneR").style.zIndex = 301;
+
+const img2011 = L.imageOverlay("data/2011_aftermath.png", BOUNDS, { pane: "paneL" }).addTo(map);
+const img2024 = L.imageOverlay("data/2024_joplin.png", BOUNDS, { pane: "paneR" }).addTo(map);
+img2011.getElement().addEventListener("error", () => {
+  document.getElementById("notice").style.display = "block";
+  img2011.remove();
+});
+
+const study = L.geoJSON(STUDY_AREA, { style: { color: "#ffffff", weight: 2, dashArray: "6 4", fill: false } }).addTo(map);
+const props = TORNADO.features[0].properties;
+L.polyline([[props.slat, props.slon], [props.elat, props.elon]], { color: "#c7452d", weight: 4, opacity: .95 })
+  .bindPopup("<b>May 22, 2011 tornado</b><br>Starts west of Joplin and moves east.").addTo(map);
+L.circleMarker([props.slat, props.slon], { radius: 6, color: "#fff", weight: 2, fillColor: "#c7452d", fillOpacity: 1 })
+  .bindPopup("<b>Tornado start</b><br>4:34 pm CDT, May 22, 2011").addTo(map);
+
+map.fitBounds(study.getBounds(), { padding: [10, 10] });
+
+// Swipe: clip the left pane to the left of the divider and the right pane to the right.
+const divider = document.getElementById("divider");
+let ratio = 0.5;
+function clip() {
+  const size = map.getSize();
+  const nw = map.containerPointToLayerPoint([0, 0]);
+  const se = map.containerPointToLayerPoint(size);
+  const x = nw.x + (se.x - nw.x) * ratio;
+  map.getPane("paneL").style.clip = `rect(${nw.y}px, ${x}px, ${se.y}px, ${nw.x}px)`;
+  map.getPane("paneR").style.clip = `rect(${nw.y}px, ${se.x}px, ${se.y}px, ${x}px)`;
+  divider.style.left = (size.x * ratio) + "px";
+  divider.setAttribute("aria-valuenow", Math.round(ratio * 100));
+}
+["move", "zoom", "resize", "viewreset"].forEach(e => map.on(e, clip));
+clip();
+
+function setFromEvent(ev) {
+  const r = map.getContainer().getBoundingClientRect();
+  ratio = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
+  clip();
+}
+divider.addEventListener("pointerdown", ev => {
+  divider.setPointerCapture(ev.pointerId); map.dragging.disable();
+  const move = e => setFromEvent(e);
+  const up = () => { map.dragging.enable(); divider.removeEventListener("pointermove", move); divider.removeEventListener("pointerup", up); };
+  divider.addEventListener("pointermove", move); divider.addEventListener("pointerup", up);
+});
+divider.addEventListener("keydown", ev => {
+  if (ev.key === "ArrowLeft") { ratio = Math.max(0, ratio - 0.03); clip(); }
+  if (ev.key === "ArrowRight") { ratio = Math.min(1, ratio + 0.03); clip(); }
+});
+</script>
+</body>
+</html>
