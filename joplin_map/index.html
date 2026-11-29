@@ -49,7 +49,7 @@
   <div id="notice"></div>
   <details>
     <summary>Sources</summary>
-    <p>Tornado record: NOAA Storm Prediction Center, 1950–2021 tornado database. 2024 imagery: Missouri 6-inch statewide imagery. Study area and imagery clipped in ArcGIS Pro.</p>
+    <p>Tornado record: NOAA Storm Prediction Center, 1950–2021 tornado database. 2024 imagery: Missouri 6-inch statewide imagery. Study area and imagery clipped in ArcGIS Pro. Basemap: OpenStreetMap. Page version 3.</p>
   </details>
 </div>
 
@@ -66,35 +66,33 @@ const TORNADO = {"type": "FeatureCollection", "features": [{"type": "Feature", "
 // Image bounds [[south, west], [north, east]] for the lat/lon-aligned PNGs in /data
 const BOUNDS = [[37.0533, -94.53288], [37.0768, -94.47731]];
 
-const map = L.map("map", { zoomControl: true, minZoom: 12, maxZoom: 19 });
-L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-  attribution: "&copy; OpenStreetMap contributors &copy; CARTO", maxZoom: 19
+const notice = document.getElementById("notice");
+function say(msg) { notice.style.display = "block"; notice.innerHTML += msg + "<br>"; }
+window.addEventListener("error", e => say("Script error: " + e.message));
+
+const map = L.map("map", { minZoom: 12, maxZoom: 19 });
+map.fitBounds(BOUNDS, { padding: [10, 10] });   // set the view first so every layer is added right away
+
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  attribution: "&copy; OpenStreetMap contributors", maxZoom: 19
 }).addTo(map);
 
 map.createPane("paneL"); map.createPane("paneR");
 map.getPane("paneL").style.zIndex = 300; map.getPane("paneR").style.zIndex = 301;
 
-const img2011 = L.imageOverlay("data/2011_aftermath.png", BOUNDS, { pane: "paneL" });
-const img2024 = L.imageOverlay("data/2024_joplin.png", BOUNDS, { pane: "paneR" });
-function missing(name) {
-  const n = document.getElementById("notice");
-  n.style.display = "block";
-  n.innerHTML += "Could not load <b>data/" + name + "</b>. Check the file name and folder in your repo.<br>";
-}
-// The image element only exists once the overlay is on the map, so wait for the "add" event.
-img2011.on("add", () => img2011.getElement().addEventListener("error", () => missing("2011_aftermath.png")));
-img2024.on("add", () => img2024.getElement().addEventListener("error", () => missing("2024_joplin.png")));
-img2011.addTo(map);
-img2024.addTo(map);
+const img2011 = L.imageOverlay("data/2011_aftermath.png", BOUNDS, { pane: "paneL" }).addTo(map);
+const img2024 = L.imageOverlay("data/2024_joplin.png", BOUNDS, { pane: "paneR" }).addTo(map);
+img2011.getElement().addEventListener("error", () => say("Could not load <b>data/2011_aftermath.png</b>."));
+img2024.getElement().addEventListener("error", () => say("Could not load <b>data/2024_joplin.png</b>."));
 
-const study = L.geoJSON(STUDY_AREA, { style: { color: "#ffffff", weight: 2, dashArray: "6 4", fill: false } }).addTo(map);
-const props = TORNADO.features[0].properties;
-L.polyline([[props.slat, props.slon], [props.elat, props.elon]], { color: "#c7452d", weight: 4, opacity: .95 })
-  .bindPopup("<b>May 22, 2011 tornado</b><br>Starts west of Joplin and moves east.").addTo(map);
-L.circleMarker([props.slat, props.slon], { radius: 6, color: "#fff", weight: 2, fillColor: "#c7452d", fillOpacity: 1 })
-  .bindPopup("<b>Tornado start</b><br>4:34 pm CDT, May 22, 2011").addTo(map);
-
-map.fitBounds(study.getBounds(), { padding: [10, 10] });
+try {
+  L.geoJSON(STUDY_AREA, { style: { color: "#ffffff", weight: 2, dashArray: "6 4", fill: false } }).addTo(map);
+  const props = TORNADO.features[0].properties;
+  L.polyline([[props.slat, props.slon], [props.elat, props.elon]], { color: "#c7452d", weight: 4, opacity: .95 })
+    .bindPopup("<b>May 22, 2011 tornado</b><br>Starts west of Joplin and moves east.").addTo(map);
+  L.circleMarker([props.slat, props.slon], { radius: 6, color: "#fff", weight: 2, fillColor: "#c7452d", fillOpacity: 1 })
+    .bindPopup("<b>Tornado start</b><br>4:34 pm CDT, May 22, 2011").addTo(map);
+} catch (err) { say("Outline or path layer problem: " + err.message); }
 
 // Swipe: clip the left pane to the left of the divider and the right pane to the right.
 const divider = document.getElementById("divider");
@@ -104,12 +102,12 @@ function clip() {
   const nw = map.containerPointToLayerPoint([0, 0]);
   const se = map.containerPointToLayerPoint(size);
   const x = nw.x + (se.x - nw.x) * ratio;
-  map.getPane("paneL").style.clip = `rect(${nw.y}px, ${x}px, ${se.y}px, ${nw.x}px)`;
-  map.getPane("paneR").style.clip = `rect(${nw.y}px, ${se.x}px, ${se.y}px, ${x}px)`;
+  map.getPane("paneL").style.clip = "rect(" + nw.y + "px, " + x + "px, " + se.y + "px, " + nw.x + "px)";
+  map.getPane("paneR").style.clip = "rect(" + nw.y + "px, " + se.x + "px, " + se.y + "px, " + x + "px)";
   divider.style.left = (size.x * ratio) + "px";
   divider.setAttribute("aria-valuenow", Math.round(ratio * 100));
 }
-["move", "zoom", "resize", "viewreset"].forEach(e => map.on(e, clip));
+map.on("move zoom moveend zoomend resize viewreset", clip);
 clip();
 
 function setFromEvent(ev) {
