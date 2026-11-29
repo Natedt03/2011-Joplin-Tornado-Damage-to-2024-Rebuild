@@ -46,7 +46,7 @@
     <dt>Path length</dt><dd>21.6 miles</dd>
     <dt>Max width</dt><dd>1,600 yards</dd>
   </dl>
-  <div id="notice">2011 imagery could not load. Check that data/2011_aftermath.png is in the repo.</div>
+  <div id="notice"></div>
   <details>
     <summary>Sources</summary>
     <p>Tornado record: NOAA Storm Prediction Center, 1950–2021 tornado database. 2024 imagery: Missouri 6-inch statewide imagery. Study area and imagery clipped in ArcGIS Pro.</p>
@@ -74,12 +74,18 @@ L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r
 map.createPane("paneL"); map.createPane("paneR");
 map.getPane("paneL").style.zIndex = 300; map.getPane("paneR").style.zIndex = 301;
 
-const img2011 = L.imageOverlay("data/2011_aftermath.png", BOUNDS, { pane: "paneL" }).addTo(map);
-const img2024 = L.imageOverlay("data/2024_joplin.png", BOUNDS, { pane: "paneR" }).addTo(map);
-img2011.getElement().addEventListener("error", () => {
-  document.getElementById("notice").style.display = "block";
-  img2011.remove();
-});
+const img2011 = L.imageOverlay("data/2011_aftermath.png", BOUNDS, { pane: "paneL" });
+const img2024 = L.imageOverlay("data/2024_joplin.png", BOUNDS, { pane: "paneR" });
+function missing(name) {
+  const n = document.getElementById("notice");
+  n.style.display = "block";
+  n.innerHTML += "Could not load <b>data/" + name + "</b>. Check the file name and folder in your repo.<br>";
+}
+// The image element only exists once the overlay is on the map, so wait for the "add" event.
+img2011.on("add", () => img2011.getElement().addEventListener("error", () => missing("2011_aftermath.png")));
+img2024.on("add", () => img2024.getElement().addEventListener("error", () => missing("2024_joplin.png")));
+img2011.addTo(map);
+img2024.addTo(map);
 
 const study = L.geoJSON(STUDY_AREA, { style: { color: "#ffffff", weight: 2, dashArray: "6 4", fill: false } }).addTo(map);
 const props = TORNADO.features[0].properties;
