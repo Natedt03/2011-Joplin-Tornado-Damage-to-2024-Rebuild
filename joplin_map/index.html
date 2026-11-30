@@ -79,10 +79,10 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 map.createPane("paneL"); map.createPane("paneR");
 map.getPane("paneL").style.zIndex = 300; map.getPane("paneR").style.zIndex = 301;
 
-const img2011 = L.imageOverlay("data/2011_aftermath.webp", BOUNDS, { pane: "paneL" }).addTo(map);
-const img2024 = L.imageOverlay("data/2024_joplin.webp", BOUNDS, { pane: "paneR" }).addTo(map);
-img2011.getElement().addEventListener("error", () => say("Could not load <b>data/2011_aftermath.webp</b>."));
-img2024.getElement().addEventListener("error", () => say("Could not load <b>data/2024_joplin.webp</b>."));
+const img2011 = L.imageOverlay("data/2011_aftermath.png", BOUNDS, { pane: "paneL" }).addTo(map);
+const img2024 = L.imageOverlay("data/2024_joplin.png", BOUNDS, { pane: "paneR" }).addTo(map);
+img2011.getElement().addEventListener("error", () => say("Could not load <b>data/2011_aftermath.png</b>."));
+img2024.getElement().addEventListener("error", () => say("Could not load <b>data/2024_joplin.png</b>."));
 
 try {
   const props = TORNADO.features[0].properties;
