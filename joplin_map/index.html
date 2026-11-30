@@ -6,6 +6,7 @@
 <title>Joplin, Missouri: 2011 tornado and 2024 rebuild</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
+<<<<<<< HEAD
   :root { --ink: #1f2b33; --paper: #f4f5f1; --muted: #5d6a72; --line: #c9cfc9; --accent: #c7452d; }
   @media (prefers-color-scheme: dark) { :root { --ink: #e9ede9; --paper: #1c262d; --muted: #a3afb6; --line: #3b4a53; --accent: #ff7a5c; } }
   html, body { height: 100%; margin: 0; }
@@ -25,11 +26,15 @@
   #divider:focus-visible span { outline: 3px solid var(--accent); }
   .tag { position: absolute; z-index: 1000; bottom: 28px; padding: 4px 10px; background: rgba(20,28,34,.82); color: #fff; font-weight: 600; font-size: 13px; border-radius: 3px; pointer-events: none; }
   #tagL { left: 12px; } #tagR { right: 12px; }
+=======
+:root{--ink:#1f2b33;--paper:#f4f5f1;--muted:#5d6a72;--line:#c9cfc9;--accent:#c7452d}html,body{height:100%;margin:0}body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}#map{position:absolute;inset:0}.panel{position:absolute;z-index:1000;top:12px;left:12px;width:min(340px,calc(100% - 24px));background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:14px 16px;border-radius:4px}h1{font:700 20px/1.25 Georgia,"Times New Roman",serif;margin:0 0 6px}p{margin:0 0 8px;color:var(--muted);font-size:14px}.stats{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:8px 0 0;font-size:14px}.stats dt{color:var(--muted)}.stats dd{margin:0;font-weight:600}details{margin-top:8px;font-size:13px;color:var(--muted)}summary{cursor:pointer;color:var(--ink)}#notice{display:none;margin-top:8px;padding:8px 10px;border-left:3px solid var(--accent);font-size:13px}.divider{position:absolute;z-index:1000;top:0;bottom:0;width:44px;margin-left:-22px;cursor:ew-resize;touch-action:none}.divider:before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.6)}.divider span{position:absolute;top:50%;left:4px;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.5);display:grid;place-items:center;color:#1f2b33;font-size:16px}.tag{position:absolute;z-index:1000;bottom:28px;padding:4px 10px;background:rgba(20,28,34,.82);color:#fff;font-weight:600;font-size:13px;border-radius:3px;pointer-events:none}#tagL{left:12px}#tagR{right:12px}
+>>>>>>> 94cecb62abddeae01e11a575dd3ef780f85d921c
 </style>
 </head>
 <body>
 <div id="map"></div>
 <div class="panel">
+<<<<<<< HEAD
   <h1>Joplin, Missouri: 2011 tornado and 2024 rebuild</h1>
   <p>Drag the divider to compare the aftermath of the May 22, 2011 tornado with 2024 imagery.</p>
   <dl class="stats">
@@ -94,6 +99,35 @@ divider.addEventListener("keydown", ev => {
   if (ev.key === "ArrowLeft") { ratio = Math.max(0, ratio - 0.03); clip(); }
   if (ev.key === "ArrowRight") { ratio = Math.min(1, ratio + 0.03); clip(); }
 });
+=======
+<h1>Joplin, Missouri: 2011 tornado and 2024 rebuild</h1>
+<p>Drag the divider to compare the aftermath of the May 22, 2011 tornado with 2024 imagery.</p>
+<dl class="stats"><dt>Rating</dt><dd>EF5</dd><dt>Injuries</dt><dd>1,150</dd><dt>Deaths</dt><dd>158</dd><dt>Path length</dt><dd>21.6 miles</dd><dt>Max width</dt><dd>1,600 yards</dd></dl>
+<div id="notice"></div>
+<details><summary>Sources</summary><p>Tornado record: NOAA Storm Prediction Center, 1950–2021 tornado database. 2024 imagery: Missouri 6-inch statewide imagery. Study area and imagery clipped in ArcGIS Pro. Basemap: OpenStreetMap.</p></details>
+</div>
+<div id="tagL" class="tag">2011 aftermath</div><div id="tagR" class="tag">2024</div>
+<div id="divider" class="divider" tabindex="0" role="slider" aria-label="Compare 2011 and 2024" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span>&#8596;</span></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const bounds=[[37.0533,-94.53288],[37.0768,-94.47731]];
+const notice=document.getElementById('notice');
+function say(message){notice.style.display='block';notice.textContent+=message+' ';}
+const map=L.map('map',{minZoom:12,maxZoom:19});
+map.fitBounds(bounds,{padding:[10,10]});
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors',maxZoom:19}).addTo(map);
+map.createPane('paneL');map.createPane('paneR');map.getPane('paneL').style.zIndex=300;map.getPane('paneR').style.zIndex=301;
+const image2011=L.imageOverlay('./joplin_map/data/2011_aftermath.png',bounds,{pane:'paneL'}).addTo(map);
+const image2024=L.imageOverlay('./joplin_map/data/2024_joplin.png',bounds,{pane:'paneR'}).addTo(map);
+image2011.getElement().addEventListener('error',()=>say('Could not load 2011 image.'));
+image2024.getElement().addEventListener('error',()=>say('Could not load 2024 image.'));
+const divider=document.getElementById('divider');let ratio=.5;
+function clip(){const size=map.getSize(),nw=map.containerPointToLayerPoint([0,0]),se=map.containerPointToLayerPoint(size),x=nw.x+(se.x-nw.x)*ratio;map.getPane('paneL').style.clip=`rect(${nw.y}px, ${x}px, ${se.y}px, ${nw.x}px)`;map.getPane('paneR').style.clip=`rect(${nw.y}px, ${se.x}px, ${se.y}px, ${x}px)`;divider.style.left=(size.x*ratio)+'px';divider.setAttribute('aria-valuenow',Math.round(ratio*100));}
+map.on('move zoom moveend zoomend resize viewreset',clip);clip();
+function updateFromPointer(event){const rect=map.getContainer().getBoundingClientRect();ratio=Math.min(1,Math.max(0,(event.clientX-rect.left)/rect.width));clip();}
+divider.addEventListener('pointerdown',event=>{divider.setPointerCapture(event.pointerId);map.dragging.disable();const move=e=>updateFromPointer(e);const up=()=>{map.dragging.enable();divider.removeEventListener('pointermove',move);divider.removeEventListener('pointerup',up);};divider.addEventListener('pointermove',move);divider.addEventListener('pointerup',up);});
+divider.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'){ratio=Math.max(0,ratio-.03);clip();}if(event.key==='ArrowRight'){ratio=Math.min(1,ratio+.03);clip();}});
+>>>>>>> 94cecb62abddeae01e11a575dd3ef780f85d921c
 </script>
 </body>
 </html>
