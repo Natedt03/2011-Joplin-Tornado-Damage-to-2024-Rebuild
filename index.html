@@ -31,7 +31,7 @@
 <div id="map"></div>
 <div class="panel">
   <h1>Joplin, Missouri: 2011 tornado and 2024 rebuild</h1>
-  <p>Drag the divider to compare the aftermath of the May 22, 2011 tornado with 2024 imagery. The red line marks the tornado’s path, which continues east past this view.</p>
+  <p>Drag the divider to compare the aftermath of the May 22, 2011 tornado with 2024 imagery.</p>
   <dl class="stats">
     <dt>Rating</dt><dd>EF5</dd>
     <dt>Injuries</dt><dd>1,150</dd>
@@ -50,7 +50,6 @@
 <div id="divider" tabindex="0" role="slider" aria-label="Compare 2011 and 2024" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span>&#8596;</span></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const TORNADO = {"type":"FeatureCollection","features":[{"type":"Feature","id":16,"geometry":{"type":"Point","coordinates":[-94.59319999994354,37.05240000029276]},"properties":{"OBJE":{"unknown":true},"slat":37.0533,"slon":-94.53288,"elat":37.0768,"elon":-94.47731}}]};
 const BOUNDS = [[37.0533, -94.53288], [37.0768, -94.47731]];
 const notice = document.getElementById("notice");
 function say(msg) { notice.style.display = "block"; notice.innerHTML += msg + "<br>"; }
@@ -60,15 +59,10 @@ map.fitBounds(BOUNDS, { padding: [10, 10] });
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap contributors", maxZoom: 19 }).addTo(map);
 map.createPane("paneL"); map.createPane("paneR");
 map.getPane("paneL").style.zIndex = 300; map.getPane("paneR").style.zIndex = 301;
-const img2011 = L.imageOverlay("data/2011_aftermath.png", BOUNDS, { pane: "paneL" }).addTo(map);
-const img2024 = L.imageOverlay("data/2024_joplin.png", BOUNDS, { pane: "paneR" }).addTo(map);
-img2011.getElement().addEventListener("error", () => say("Could not load <b>data/2011_aftermath.png</b>."));
-img2024.getElement().addEventListener("error", () => say("Could not load <b>data/2024_joplin.png</b>."));
-try {
-  const props = TORNADO.features[0].properties;
-  L.polyline([[props.slat, props.slon], [props.elat, props.elon]], { color: "#c7452d", weight: 4, opacity: .95 }).bindPopup("<b>May 22, 2011 tornado</b><br>Starts west of Joplin and moves east.").addTo(map);
-  L.circleMarker([props.slat, props.slon], { radius: 6, color: "#fff", weight: 2, fillColor: "#c7452d", fillOpacity: 1 }).bindPopup("<b>Tornado start</b><br>4:34 pm CDT, May 22, 2011").addTo(map);
-} catch (err) { say("Tornado path problem: " + err.message); }
+const img2011 = L.imageOverlay("joplin_map/data/2011_aftermath.png", BOUNDS, { pane: "paneL" }).addTo(map);
+const img2024 = L.imageOverlay("joplin_map/data/2024_joplin.png", BOUNDS, { pane: "paneR" }).addTo(map);
+img2011.getElement().addEventListener("error", () => say("Could not load joplin_map/data/2011_aftermath.png."));
+img2024.getElement().addEventListener("error", () => say("Could not load joplin_map/data/2024_joplin.png."));
 const divider = document.getElementById("divider");
 let ratio = 0.5;
 function clip() {
@@ -83,9 +77,23 @@ function clip() {
 }
 map.on("move zoom moveend zoomend resize viewreset", clip);
 clip();
-function setFromEvent(ev) { const r = map.getContainer().getBoundingClientRect(); ratio = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)); clip(); }
-divider.addEventListener("pointerdown", ev => { divider.setPointerCapture(ev.pointerId); map.dragging.disable(); const move = e => setFromEvent(e); const up = () => { map.dragging.enable(); divider.removeEventListener("pointermove", move); divider.removeEventListener("pointerup", up); }; divider.addEventListener("pointermove", move); divider.addEventListener("pointerup", up); });
-divider.addEventListener("keydown", ev => { if (ev.key === "ArrowLeft") { ratio = Math.max(0, ratio - 0.03); clip(); } if (ev.key === "ArrowRight") { ratio = Math.min(1, ratio + 0.03); clip(); } });
+function setFromEvent(ev) {
+  const r = map.getContainer().getBoundingClientRect();
+  ratio = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
+  clip();
+}
+divider.addEventListener("pointerdown", ev => {
+  divider.setPointerCapture(ev.pointerId);
+  map.dragging.disable();
+  const move = e => setFromEvent(e);
+  const up = () => { map.dragging.enable(); divider.removeEventListener("pointermove", move); divider.removeEventListener("pointerup", up); };
+  divider.addEventListener("pointermove", move);
+  divider.addEventListener("pointerup", up);
+});
+divider.addEventListener("keydown", ev => {
+  if (ev.key === "ArrowLeft") { ratio = Math.max(0, ratio - 0.03); clip(); }
+  if (ev.key === "ArrowRight") { ratio = Math.min(1, ratio + 0.03); clip(); }
+});
 </script>
 </body>
 </html>
